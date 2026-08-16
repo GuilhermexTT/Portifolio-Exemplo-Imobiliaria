@@ -1,0 +1,209 @@
+/* ScrollExpand Core Styles */
+
+.scroll-expand-container {
+  position: relative;
+  width: 100%;
+  background-color: #07131F; /* Exact navy-950 */
+}
+
+.scroll-expand-sticky {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  background-color: #07131F;
+  box-sizing: border-box;
+}
+
+/* Initial Content (Expanda seus horizontes) - Top on mobile, Centered on desktop */
+.scroll-expand-initial-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 1.5rem;
+  padding-bottom: 2.5rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(7, 19, 31, 0.75) 0%, rgba(7, 19, 31, 0.35) 55%, transparent 100%);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+  will-change: opacity, transform;
+}
+
+@media (min-width: 768px) {
+  .scroll-expand-initial-content {
+    inset: 0;
+    bottom: 0;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    background: radial-gradient(circle at center, rgba(7, 19, 31, 0.65) 0%, rgba(7, 19, 31, 0.3) 60%, transparent 100%);
+    border-radius: inherit;
+  }
+}
+
+/* Expanding Frame */
+.scroll-expand-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.scroll-expand-frame {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(201, 149, 61, 0.25);
+  will-change: width, height, border-radius, transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.scroll-expand-media-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.scroll-expand-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.scroll-expand-media-desktop {
+  display: block;
+}
+
+.scroll-expand-media-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .scroll-expand-media-desktop {
+    display: none;
+  }
+  .scroll-expand-media-mobile {
+    display: block;
+  }
+}
+
+.scroll-expand-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(3, 17, 29, 0.4) 0%,
+    rgba(3, 17, 29, 0.12) 30%,
+    rgba(3, 17, 29, 0.12) 65%,
+    rgba(3, 17, 29, 0.75) 100%
+  );
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .scroll-expand-scrim {
+    background: linear-gradient(
+      90deg,
+      rgba(7, 19, 31, 0.88) 0%,
+      rgba(7, 19, 31, 0.55) 45%,
+      rgba(7, 19, 31, 0.15) 100%
+    );
+  }
+}
+
+/* Expanded Content (Encontre o imóvel dos seus sonhos) - Top/Bottom & Centered on mobile, Middle-Left on desktop */
+.scroll-expand-expanded-content {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 6.25rem;
+  padding-bottom: 2.25rem;
+  pointer-events: none;
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+  will-change: opacity, transform;
+}
+
+@media (min-width: 768px) {
+  .scroll-expand-expanded-content {
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+.scroll-expand-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+  will-change: opacity, transform;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-expand-frame,
+  .scroll-expand-media,
+  .scroll-expand-initial-content,
+  .scroll-expand-expanded-content,
+  .scroll-expand-hint {
+    transition: none !important;
+    animation: none !important;
+  }
+}
