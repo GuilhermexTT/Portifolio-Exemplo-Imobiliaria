@@ -39,7 +39,7 @@ export function ScrollExpand({
   mediaZoom: customMediaZoom,
   scrollDistance: customScrollDistance,
   holdDistance: customHoldDistance,
-  smoothing = 0.09,
+  smoothing = 0.16,
   overlayScrim = 0.15,
   scrollHintText = 'Role para explorar',
   initialContent,
@@ -62,9 +62,9 @@ export function ScrollExpand({
   const startHeight = isMobile ? (mobileStartHeight ?? 52) : (customStartHeight ?? 48);
   const startRadius = isMobile ? 20 : (customStartRadius ?? 24);
   const mediaZoom = isMobile ? 1.06 : (customMediaZoom ?? 1.12);
-  const scrollDistance = customScrollDistance ?? (isMobile ? 0.85 : 0.72);
-  // Ample hold distance so the user experiences the full-screen hero locked in place
-  const holdDistance = customHoldDistance ?? (isMobile ? 0.45 : 0.55);
+  const scrollDistance = customScrollDistance ?? (isMobile ? 0.85 : 0.95);
+  // Comfortable hold distance so user enjoys the full-screen hero before scrolling to the next section
+  const holdDistance = customHoldDistance ?? (isMobile ? 0.35 : 0.45);
 
   // Total scroll travel multiplier
   const totalTravel = scrollDistance + holdDistance;
@@ -108,70 +108,74 @@ export function ScrollExpand({
       if (prefersReducedMotion) {
         currentProgress = targetProgress;
       } else {
-        currentProgress += (targetProgress - currentProgress) * smoothing;
+        const diff = targetProgress - currentProgress;
+        if (Math.abs(diff) < 0.0002) {
+          currentProgress = targetProgress;
+        } else {
+          currentProgress += diff * smoothing;
+        }
       }
 
-      // Expansion phase normalized (0 to 1 over scrollDistance / totalTravel)
-      const expansionThreshold = scrollDistance / totalTravel;
-      const expandFactor = Math.min(1, currentProgress / expansionThreshold);
+      // Symmetrical expansion factor (0 to 1)
+      const expansionThreshold = totalTravel > 0 ? scrollDistance / totalTravel : 1;
+      const expandFactor = Math.min(1, Math.max(0, currentProgress / (expansionThreshold || 1)));
 
-      // Interpolations for frame
-      const currentWidth = startWidth + (100 - startWidth) * expandFactor;
-      const currentHeight = startHeight + (100 - startHeight) * expandFactor;
-      const currentRadius = startRadius + (endRadius - startRadius) * expandFactor;
+      // GPU-accelerated Clip-Path Calculations (No layout reflow or font glyph jitter)
+      const insetX = (((100 - startWidth) / 2) * (1 - expandFactor)).toFixed(3);
+      const insetY = (((100 - startHeight) / 2) * (1 - expandFactor)).toFixed(3);
+      const radius = (startRadius + (endRadius - startRadius) * expandFactor).toFixed(2);
       const currentZoom = mediaZoom + (1.0 - mediaZoom) * expandFactor;
 
-      // 1. Initial content ("Expanda seus horizontes") accompanies expansion and fades out
-      const initialOpacity = Math.max(0, 1 - expandFactor * 1.5);
+      // 1. Initial content ("Expanda seus horizontes") fades out symmetrically
+      const initialOpacity = Math.max(0, Math.min(1, 1 - expandFactor * 1.8));
       const initialTranslateY = -expandFactor * 15;
 
-      // 2. Expanded content ("Encontre o imóvel dos seus sonhos") fades in as it completes expansion
-      // Starts fading in at 65% expansion, full opacity at 95% expansion and throughout hold phase
-      const expandedStart = 0.65;
+      // 2. Expanded content ("Encontre o imóvel dos seus sonhos") fades in smoothly
+      const expandedStart = 0.40;
+      const expandedEnd = 0.85;
       let expandedOpacity = 0;
       if (expandFactor > expandedStart) {
-        expandedOpacity = Math.min(1, (expandFactor - expandedStart) / (1 - expandedStart));
+        expandedOpacity = Math.min(1, Math.max(0, (expandFactor - expandedStart) / (expandedEnd - expandedStart)));
       }
-      const expandedTranslateY = (1 - expandedOpacity) * 30;
+      const expandedTranslateY = (1 - expandedOpacity) * 24;
 
-      // 3. Scrim opacity increases as image fills screen for text contrast
+      // 3. Scrim opacity
       const targetScrim = 0.65;
       const currentScrim = overlayScrim + (targetScrim - overlayScrim) * expandFactor;
 
-      // 4. Scroll hint fades out immediately upon initial scroll
-      const hintOpacity = Math.max(0, 1 - currentProgress * 8);
+      // 4. Scroll hint indicator
+      const hintOpacity = Math.max(0, Math.min(1, 1 - currentProgress * 6));
 
-      // Apply direct DOM style updates
+      // Apply direct GPU-accelerated DOM style updates
       if (frameRef.current) {
-        frameRef.current.style.width = `${currentWidth}vw`;
-        frameRef.current.style.height = `${currentHeight}vh`;
-        frameRef.current.style.height = `${currentHeight}svh`;
-        frameRef.current.style.borderRadius = `${currentRadius}px`;
+        const clipValue = `inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${radius}px)`;
+        frameRef.current.style.clipPath = clipValue;
+        (frameRef.current.style as any).webkitClipPath = clipValue;
       }
 
       if (mediaRef.current) {
-        mediaRef.current.style.transform = `scale(${currentZoom})`;
+        mediaRef.current.style.transform = `scale(${currentZoom.toFixed(4)}) translateZ(0)`;
       }
 
       if (scrimRef.current) {
-        scrimRef.current.style.opacity = `${currentScrim}`;
+        scrimRef.current.style.opacity = currentScrim.toFixed(3);
       }
 
       if (initialContentRef.current) {
-        initialContentRef.current.style.opacity = `${initialOpacity}`;
-        initialContentRef.current.style.transform = `translateY(${initialTranslateY}px)`;
-        initialContentRef.current.style.pointerEvents = initialOpacity < 0.1 ? 'none' : 'auto';
+        initialContentRef.current.style.opacity = initialOpacity.toFixed(3);
+        initialContentRef.current.style.transform = `translate3d(0, ${initialTranslateY.toFixed(2)}px, 0)`;
+        initialContentRef.current.style.pointerEvents = initialOpacity < 0.05 ? 'none' : 'auto';
       }
 
       if (expandedContentRef.current) {
-        expandedContentRef.current.style.opacity = `${expandedOpacity}`;
-        expandedContentRef.current.style.transform = `translateY(${expandedTranslateY}px)`;
+        expandedContentRef.current.style.opacity = expandedOpacity.toFixed(3);
+        expandedContentRef.current.style.transform = `translate3d(0, ${expandedTranslateY.toFixed(2)}px, 0)`;
         expandedContentRef.current.style.pointerEvents = expandedOpacity > 0.6 ? 'auto' : 'none';
       }
 
       if (hintRef.current) {
-        hintRef.current.style.opacity = `${hintOpacity}`;
-        hintRef.current.style.transform = `translateX(-50%) translateY(${currentProgress * 15}px)`;
+        hintRef.current.style.opacity = hintOpacity.toFixed(3);
+        hintRef.current.style.transform = `translate3d(-50%, ${(currentProgress * 15).toFixed(2)}px, 0)`;
       }
 
       animationFrameId = requestAnimationFrame(updateStyles);
@@ -198,6 +202,10 @@ export function ScrollExpand({
     overlayScrim,
   ]);
 
+  const initialInsetX = isMobile ? ((100 - (mobileStartWidth ?? 90)) / 2) : ((100 - (customStartWidth ?? 50)) / 2);
+  const initialInsetY = isMobile ? ((100 - (mobileStartHeight ?? 52)) / 2) : ((100 - (customStartHeight ?? 48)) / 2);
+  const initialRadius = isMobile ? 20 : (customStartRadius ?? 24);
+
   return (
     <section
       ref={containerRef}
@@ -206,15 +214,14 @@ export function ScrollExpand({
     >
       {/* Sticky Viewport Stage */}
       <div ref={stickyRef} className="scroll-expand-sticky">
-        {/* Central Expanding Frame */}
+        {/* Central Expanding Frame with GPU-accelerated clip-path */}
         <div className="scroll-expand-stage">
           <div
             ref={frameRef}
             className="scroll-expand-frame"
             style={{
-              width: `${startWidth}vw`,
-              height: `${startHeight}vh`,
-              borderRadius: `${startRadius}px`,
+              clipPath: `inset(${initialInsetY}% ${initialInsetX}% ${initialInsetY}% ${initialInsetX}% round ${initialRadius}px)`,
+              WebkitClipPath: `inset(${initialInsetY}% ${initialInsetX}% ${initialInsetY}% ${initialInsetX}% round ${initialRadius}px)`,
             }}
           >
             <div ref={mediaRef} className="scroll-expand-media-wrapper">
@@ -239,7 +246,7 @@ export function ScrollExpand({
               <div ref={scrimRef} className="scroll-expand-scrim" />
             </div>
 
-            {/* 1. Initial Content: Expanda seus horizontes (Inside the expanding frame at the top) */}
+            {/* 1. Initial Content: Expanda seus horizontes */}
             {initialContent && (
               <div
                 ref={initialContentRef}

@@ -56,8 +56,8 @@ export function SplitText({
 
   const Component = (tag || 'p') as React.ElementType;
 
-  // Split text by lines first (if any \n exists), then words
-  const lines = text.split('\n');
+  // Split text by lines first (handling both actual newlines and escaped \n), then words
+  const lines = text.split(/\\n|\n|\r\n/);
   let charIndexCounter = 0;
 
   return (
@@ -67,7 +67,7 @@ export function SplitText({
       style={{ textAlign, willChange: 'transform, opacity' }}
     >
       {lines.map((line, lineIndex) => {
-        const words = line.split(' ');
+        const words = line.trim().split(/\s+/).filter(Boolean);
 
         return (
           <span key={lineIndex} className="inline-block w-full">

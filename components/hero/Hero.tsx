@@ -18,9 +18,9 @@ export function Hero() {
       startRadius={24}
       endRadius={0}
       mediaZoom={1.12}
-      scrollDistance={0.72}
-      holdDistance={0.55}
-      smoothing={0.09}
+      scrollDistance={0.95}
+      holdDistance={0.45}
+      smoothing={0.16}
       overlayScrim={0.15}
       scrollHintText="Role para explorar"
       /* 1. INITIAL STATE CONTENT (Before image fills the screen) */
@@ -60,7 +60,7 @@ export function Hero() {
             {/* Top: Centered Headline with SplitText */}
             <div className="pt-1 w-full text-center">
               <SplitText
-                text="Encontre o imóvel\ndos seus sonhos"
+                text="Encontre o imóvel dos seus sonhos"
                 tag="h2"
                 className="font-serif text-[clamp(2.1rem,8.2vw,3.6rem)] font-normal text-white tracking-tight leading-[1.14] drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] text-center w-full"
                 delay={30}
@@ -98,7 +98,7 @@ export function Hero() {
 
             {/* 2. Headline with SplitText */}
             <SplitText
-              text="Encontre o imóvel\ndos seus sonhos"
+              text="Encontre o imóvel dos seus sonhos"
               tag="h2"
               className="font-serif text-5xl lg:text-7xl font-normal text-white tracking-tight leading-[1.1] mb-4 lg:mb-5 drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] text-left"
               delay={35}
