@@ -12,30 +12,8 @@ export function WhatsAppButton() {
   const [visible, setVisible] = useState(!isHome);
 
   useEffect(() => {
-    if (!isHome) {
-      setVisible(true);
-      return;
-    }
-
-    const checkVisibility = () => {
-      const isMobile = window.innerWidth < 768;
-      if (!isMobile) {
-        setVisible(true);
-        return;
-      }
-      // On mobile home page, show WhatsApp button only after ScrollExpand reaches ~85-100% or after leaving Hero
-      const threshold = window.innerHeight * 0.85;
-      setVisible(window.scrollY > threshold);
-    };
-
-    checkVisibility();
-    window.addEventListener('scroll', checkVisibility, { passive: true });
-    window.addEventListener('resize', checkVisibility);
-    return () => {
-      window.removeEventListener('scroll', checkVisibility);
-      window.removeEventListener('resize', checkVisibility);
-    };
-  }, [isHome]);
+    setVisible(true);
+  }, []);
 
   const handleClick = () => {
     const message = encodeURIComponent(
