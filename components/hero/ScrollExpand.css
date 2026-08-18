@@ -25,6 +25,31 @@
   backface-visibility: hidden;
 }
 
+/* Mobile Initial Header (Outside and above the vertical frame) */
+.scroll-expand-mobile-header {
+  position: absolute;
+  top: max(172px, calc((100% - 58%) / 2 + 2px));
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  text-align: center;
+  pointer-events: auto;
+  will-change: opacity, transform;
+}
+
+@media (min-width: 768px) {
+  .scroll-expand-mobile-header {
+    display: none;
+  }
+}
+
 /* Expanding Stage and Frame (GPU Accelerated with zero layout reflow) */
 .scroll-expand-stage {
   position: absolute;
@@ -69,7 +94,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
   transform: translate3d(0, 0, 0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
@@ -77,6 +101,7 @@
 
 .scroll-expand-media-desktop {
   display: block;
+  object-position: center;
 }
 
 .scroll-expand-media-mobile {
@@ -89,21 +114,27 @@
   }
   .scroll-expand-media-mobile {
     display: block;
+    object-position: 62% center;
   }
 }
 
 .scroll-expand-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(3, 17, 29, 0.4) 0%,
-    rgba(3, 17, 29, 0.12) 30%,
-    rgba(3, 17, 29, 0.12) 65%,
-    rgba(3, 17, 29, 0.75) 100%
-  );
   pointer-events: none;
   will-change: opacity;
+}
+
+@media (max-width: 767px) {
+  .scroll-expand-scrim {
+    background: linear-gradient(
+      to top,
+      rgba(2, 15, 26, 0.82) 0%,
+      rgba(2, 15, 26, 0.42) 38%,
+      rgba(2, 15, 26, 0.08) 65%,
+      transparent 100%
+    );
+  }
 }
 
 @media (min-width: 768px) {
@@ -117,12 +148,12 @@
   }
 }
 
-/* Initial Content (Expanda seus horizontes) */
+/* Desktop Initial Content: Inside frame (Expanda seus horizontes) */
 .scroll-expand-initial-content {
   position: absolute;
   inset: 0;
   z-index: 25;
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -137,42 +168,43 @@
   transform: translate3d(0, 0, 0);
 }
 
-@media (max-width: 767px) {
+@media (min-width: 768px) {
   .scroll-expand-initial-content {
-    justify-content: flex-start;
-    padding-top: 16vh;
-    background: linear-gradient(to bottom, rgba(7, 19, 31, 0.75) 0%, rgba(7, 19, 31, 0.35) 55%, transparent 100%);
+    display: flex;
   }
 }
 
-/* Expanded Content (Encontre o imóvel dos seus sonhos) */
+/* Expanded Content (Encontre os imóveis dos seus sonhos) */
 .scroll-expand-expanded-content {
   position: absolute;
   inset: 0;
   z-index: 28;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
   width: 100%;
   max-width: 80rem;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-  padding-top: 6.25rem;
-  padding-bottom: 2.25rem;
   pointer-events: none;
   will-change: opacity, transform;
   transform: translate3d(0, 0, 0);
+}
+
+@media (max-width: 767px) {
+  .scroll-expand-expanded-content {
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-bottom: 2.75rem;
+    padding-top: 5.5rem;
+  }
 }
 
 @media (min-width: 768px) {
   .scroll-expand-expanded-content {
     justify-content: center;
     align-items: flex-start;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
     padding-left: 3rem;
     padding-right: 3rem;
   }
@@ -187,20 +219,31 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
+  gap: 0.35rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   font-weight: 500;
   pointer-events: none;
   will-change: opacity, transform;
 }
 
+@media (max-width: 767px) {
+  .scroll-expand-hint {
+    top: calc(100% - (100% - 58%) / 2 + 28px);
+    bottom: auto;
+    gap: 0.25rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.2em;
+  }
+}
+
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   .scroll-expand-frame,
   .scroll-expand-media,
+  .scroll-expand-mobile-header,
   .scroll-expand-initial-content,
   .scroll-expand-expanded-content,
   .scroll-expand-hint {
@@ -208,4 +251,3 @@
     animation: none !important;
   }
 }
-

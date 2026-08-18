@@ -49,7 +49,7 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ease-in-out ${headerBgClass}`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out ${headerBgClass}`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20 sm:h-24">
@@ -189,7 +189,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 top-20 sm:top-24 z-30 bg-navy-950/98 backdrop-blur-xl border-t border-navy-800 flex flex-col justify-between p-6 md:hidden"
+            className="fixed inset-0 top-20 sm:top-24 z-50 bg-navy-950/98 backdrop-blur-xl border-t border-navy-800 flex flex-col justify-between p-6 md:hidden"
           >
             <div className="space-y-4 pt-4">
               {navLinks.map((link) => {

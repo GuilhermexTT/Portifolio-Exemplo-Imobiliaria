@@ -33,6 +33,7 @@ export interface SplitTextProps {
   onLetterAnimationComplete?: () => void;
   highlightWord?: string;
   highlightClassName?: string;
+  trigger?: boolean;
 }
 
 export function SplitText({
@@ -50,9 +51,11 @@ export function SplitText({
   onLetterAnimationComplete,
   highlightWord,
   highlightClassName = 'text-gold-400 italic',
+  trigger,
 }: SplitTextProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, amount: threshold });
+  const shouldAnimate = trigger !== undefined ? trigger : isInView;
 
   const Component = (tag || 'p') as React.ElementType;
 
@@ -85,7 +88,7 @@ export function SplitText({
                       isHighlight ? highlightClassName : ''
                     }`}
                     initial={from}
-                    animate={isInView ? to : from}
+                    animate={shouldAnimate ? to : from}
                     transition={{
                       duration,
                       ease,
@@ -122,7 +125,7 @@ export function SplitText({
                         key={charIdx}
                         className="inline-block"
                         initial={from}
-                        animate={isInView ? to : from}
+                        animate={shouldAnimate ? to : from}
                         transition={{
                           duration,
                           ease,

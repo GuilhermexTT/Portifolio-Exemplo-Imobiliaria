@@ -5,6 +5,11 @@ import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
 import './ScrollExpand.css';
 
+export interface ScrollExpandState {
+  isExpanded: boolean;
+  progress: number;
+}
+
 export interface ScrollExpandProps {
   src: string;
   mobileSrc?: string;
@@ -14,15 +19,20 @@ export interface ScrollExpandProps {
   mobileStartWidth?: number;
   mobileStartHeight?: number;
   startRadius?: number;
+  mobileStartRadius?: number;
   endRadius?: number;
   mediaZoom?: number;
+  mobileMediaZoom?: number;
   scrollDistance?: number;
+  mobileScrollDistance?: number;
   holdDistance?: number;
+  mobileHoldDistance?: number;
   smoothing?: number;
   overlayScrim?: number;
   scrollHintText?: string;
-  initialContent?: ReactNode;
-  expandedContent?: ReactNode;
+  initialContent?: ReactNode | ((state: ScrollExpandState) => ReactNode);
+  mobileInitialContent?: ReactNode | ((state: ScrollExpandState) => ReactNode);
+  expandedContent?: ReactNode | ((state: ScrollExpandState) => ReactNode);
   className?: string;
 }
 
@@ -35,14 +45,19 @@ export function ScrollExpand({
   mobileStartWidth,
   mobileStartHeight,
   startRadius: customStartRadius,
+  mobileStartRadius,
   endRadius = 0,
   mediaZoom: customMediaZoom,
+  mobileMediaZoom,
   scrollDistance: customScrollDistance,
+  mobileScrollDistance,
   holdDistance: customHoldDistance,
+  mobileHoldDistance,
   smoothing = 0.16,
   overlayScrim = 0.15,
   scrollHintText = 'Role para explorar',
   initialContent,
+  mobileInitialContent,
   expandedContent,
   className = '',
 }: ScrollExpandProps) {
@@ -52,19 +67,21 @@ export function ScrollExpand({
   const mediaRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const initialContentRef = useRef<HTMLDivElement>(null);
+  const mobileInitialContentRef = useRef<HTMLDivElement>(null);
   const expandedContentRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
 
   const [isMobile, setIsMobile] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   // Responsive defaults matching the specification
-  const startWidth = isMobile ? (mobileStartWidth ?? 90) : (customStartWidth ?? 50);
-  const startHeight = isMobile ? (mobileStartHeight ?? 52) : (customStartHeight ?? 48);
-  const startRadius = isMobile ? 20 : (customStartRadius ?? 24);
-  const mediaZoom = isMobile ? 1.06 : (customMediaZoom ?? 1.12);
-  const scrollDistance = customScrollDistance ?? (isMobile ? 0.85 : 0.95);
+  const startWidth = isMobile ? (mobileStartWidth ?? 88) : (customStartWidth ?? 50);
+  const startHeight = isMobile ? (mobileStartHeight ?? 58) : (customStartHeight ?? 48);
+  const startRadius = isMobile ? (mobileStartRadius ?? 24) : (customStartRadius ?? 24);
+  const mediaZoom = isMobile ? (mobileMediaZoom ?? 1.05) : (customMediaZoom ?? 1.12);
+  const scrollDistance = isMobile ? (mobileScrollDistance ?? 0.80) : (customScrollDistance ?? 0.95);
   // Comfortable hold distance so user enjoys the full-screen hero before scrolling to the next section
-  const holdDistance = customHoldDistance ?? (isMobile ? 0.35 : 0.45);
+  const holdDistance = isMobile ? (mobileHoldDistance ?? 0.12) : (customHoldDistance ?? 0.45);
 
   // Total scroll travel multiplier
   const totalTravel = scrollDistance + holdDistance;
@@ -127,24 +144,26 @@ export function ScrollExpand({
       const currentZoom = mediaZoom + (1.0 - mediaZoom) * expandFactor;
 
       // 1. Initial content ("Expanda seus horizontes") fades out symmetrically
-      const initialOpacity = Math.max(0, Math.min(1, 1 - expandFactor * 1.8));
-      const initialTranslateY = -expandFactor * 15;
+      const initialOpacity = Math.max(0, Math.min(1, 1 - expandFactor * 2.2));
+      const initialTranslateY = -expandFactor * 20;
 
-      // 2. Expanded content ("Encontre o imóvel dos seus sonhos") fades in smoothly
-      const expandedStart = 0.40;
-      const expandedEnd = 0.85;
+      // 2. Expanded content ("Encontre os imóveis dos seus sonhos") fades in smoothly
+      const expandedStart = isMobile ? 0.35 : 0.40;
+      const expandedEnd = isMobile ? 0.75 : 0.85;
       let expandedOpacity = 0;
       if (expandFactor > expandedStart) {
         expandedOpacity = Math.min(1, Math.max(0, (expandFactor - expandedStart) / (expandedEnd - expandedStart)));
       }
-      const expandedTranslateY = (1 - expandedOpacity) * 24;
+      const expandedTranslateY = (1 - expandedOpacity) * 20;
 
       // 3. Scrim opacity
-      const targetScrim = 0.65;
+      const targetScrim = isMobile ? 0.75 : 0.65;
       const currentScrim = overlayScrim + (targetScrim - overlayScrim) * expandFactor;
 
-      // 4. Scroll hint indicator
-      const hintOpacity = Math.max(0, Math.min(1, 1 - currentProgress * 6));
+      // 4. Scroll hint indicator (fades out very quickly on mobile: 0 - 10%)
+      const hintOpacity = isMobile
+        ? Math.max(0, Math.min(1, 1 - currentProgress * 12))
+        : Math.max(0, Math.min(1, 1 - currentProgress * 6));
 
       // Apply direct GPU-accelerated DOM style updates
       if (frameRef.current) {
@@ -167,6 +186,12 @@ export function ScrollExpand({
         initialContentRef.current.style.pointerEvents = initialOpacity < 0.05 ? 'none' : 'auto';
       }
 
+      if (mobileInitialContentRef.current) {
+        mobileInitialContentRef.current.style.opacity = initialOpacity.toFixed(3);
+        mobileInitialContentRef.current.style.transform = `translate3d(0, ${initialTranslateY.toFixed(2)}px, 0)`;
+        mobileInitialContentRef.current.style.pointerEvents = initialOpacity < 0.05 ? 'none' : 'auto';
+      }
+
       if (expandedContentRef.current) {
         expandedContentRef.current.style.opacity = expandedOpacity.toFixed(3);
         expandedContentRef.current.style.transform = `translate3d(0, ${expandedTranslateY.toFixed(2)}px, 0)`;
@@ -175,8 +200,13 @@ export function ScrollExpand({
 
       if (hintRef.current) {
         hintRef.current.style.opacity = hintOpacity.toFixed(3);
-        hintRef.current.style.transform = `translate3d(-50%, ${(currentProgress * 15).toFixed(2)}px, 0)`;
+        hintRef.current.style.transform = isMobile
+          ? `translate3d(-50%, ${(currentProgress * 8).toFixed(2)}px, 0)`
+          : `translate3d(-50%, ${(currentProgress * 15).toFixed(2)}px, 0)`;
       }
+
+      const isCurrentlyExpanded = expandFactor >= 0.40;
+      setIsExpanded((prev) => (prev !== isCurrentlyExpanded ? isCurrentlyExpanded : prev));
 
       animationFrameId = requestAnimationFrame(updateStyles);
     };
@@ -190,6 +220,7 @@ export function ScrollExpand({
       cancelAnimationFrame(animationFrameId);
     };
   }, [
+    isMobile,
     startWidth,
     startHeight,
     startRadius,
@@ -202,9 +233,17 @@ export function ScrollExpand({
     overlayScrim,
   ]);
 
-  const initialInsetX = isMobile ? ((100 - (mobileStartWidth ?? 90)) / 2) : ((100 - (customStartWidth ?? 50)) / 2);
-  const initialInsetY = isMobile ? ((100 - (mobileStartHeight ?? 52)) / 2) : ((100 - (customStartHeight ?? 48)) / 2);
-  const initialRadius = isMobile ? 20 : (customStartRadius ?? 24);
+  const initialInsetX = isMobile ? ((100 - (mobileStartWidth ?? 88)) / 2) : ((100 - (customStartWidth ?? 50)) / 2);
+  const initialInsetY = isMobile ? ((100 - (mobileStartHeight ?? 58)) / 2) : ((100 - (customStartHeight ?? 48)) / 2);
+  const initialRadius = isMobile ? (mobileStartRadius ?? 24) : (customStartRadius ?? 24);
+
+  const renderContent = (content?: ReactNode | ((state: ScrollExpandState) => ReactNode)) => {
+    if (!content) return null;
+    if (typeof content === 'function') {
+      return (content as (state: ScrollExpandState) => ReactNode)({ isExpanded, progress: 0 });
+    }
+    return content;
+  };
 
   return (
     <section
@@ -214,6 +253,16 @@ export function ScrollExpand({
     >
       {/* Sticky Viewport Stage */}
       <div ref={stickyRef} className="scroll-expand-sticky">
+        {/* Mobile Initial Content (Outside & Above the frame) */}
+        {(mobileInitialContent || initialContent) && (
+          <div
+            ref={mobileInitialContentRef}
+            className="scroll-expand-mobile-header"
+          >
+            {renderContent(mobileInitialContent || initialContent)}
+          </div>
+        )}
+
         {/* Central Expanding Frame with GPU-accelerated clip-path */}
         <div className="scroll-expand-stage">
           <div
@@ -246,32 +295,32 @@ export function ScrollExpand({
               <div ref={scrimRef} className="scroll-expand-scrim" />
             </div>
 
-            {/* 1. Initial Content: Expanda seus horizontes */}
+            {/* Desktop Initial Content: Expanda seus horizontes (Inside Frame) */}
             {initialContent && (
               <div
                 ref={initialContentRef}
                 className="scroll-expand-initial-content"
               >
-                {initialContent}
+                {renderContent(initialContent)}
               </div>
             )}
           </div>
         </div>
 
-        {/* 2. Expanded Full-Screen Content: Encontre o imóvel dos seus sonhos */}
+        {/* Expanded Full-Screen Content */}
         {expandedContent && (
           <div
             ref={expandedContentRef}
             className="scroll-expand-expanded-content"
           >
-            {expandedContent}
+            {renderContent(expandedContent)}
           </div>
         )}
 
-        {/* 4. Scroll Hint Indicator */}
+        {/* Scroll Hint Indicator */}
         <div ref={hintRef} className="scroll-expand-hint">
-          <span className="tracking-[0.25em]">{scrollHintText}</span>
-          <ChevronDown className="w-4 h-4 animate-bounce text-gold-400" />
+          <span>{scrollHintText}</span>
+          <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-bounce text-gold-400" />
         </div>
       </div>
     </section>
