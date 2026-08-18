@@ -169,9 +169,14 @@ export function Footer() {
           </div>
           <div className="flex items-center gap-1 text-gray-400">
             <span>Desenvolvido por</span>
-            <span className="font-semibold text-gold-400 hover:underline cursor-pointer">
-              Aether Solutions
-            </span>
+            <a
+              href="https://adisea.com.br"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-gold-400 hover:text-gold-300 hover:underline transition-colors"
+            >
+              Adisea
+            </a>
           </div>
         </div>
       </div>
