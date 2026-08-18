@@ -24,8 +24,10 @@ export function Hero() {
       overlayScrim={0.15}
       /* Mobile parameters (tailored for vertical editorial cover) */
       mobileStartWidth={88}
-      mobileStartHeight={58}
-      mobileStartRadius={24}
+      mobileStartHeight={54}
+      mobileStartInsetTop={34}
+      mobileStartInsetBottom={12}
+      mobileStartRadius={18}
       mobileScrollDistance={0.80}
       mobileHoldDistance={0.12}
       mobileMediaZoom={1.05}
@@ -61,23 +63,24 @@ export function Hero() {
       }
       /* 1b. MOBILE INITIAL CONTENT (Outside & Above the vertical frame) */
       mobileInitialContent={
-        <div className="flex flex-col items-center text-center px-4 w-full">
-          <SplitText
-            text="Expanda seus\nhorizontes."
-            tag="h1"
-            className="font-serif text-[1.65rem] xs:text-[1.85rem] sm:text-3xl font-normal text-white tracking-tight leading-[1.12] drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)]"
-            delay={35}
-            duration={0.55}
-            splitType="chars"
-            from={{ opacity: 0, y: 15 }}
-            to={{ opacity: 1, y: 0 }}
-            textAlign="center"
-            highlightWord="horizontes"
-            highlightClassName="text-gold-400 italic font-serif"
-          />
+        <div className="flex flex-col items-start text-left w-full">
+          {/* Editorial Kicker */}
+          <div className="flex items-center gap-2 mb-3.5">
+            <span className="text-gold-400 font-medium text-xs leading-none">—</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-400 leading-none">
+              Curadoria de Alto Padrão
+            </span>
+          </div>
 
-          <p className="mt-1.5 text-xs text-gray-300/90 font-light tracking-wide max-w-[280px] drop-shadow-[0_1px_8px_rgba(0,0,0,0.8)] leading-tight">
-            Descubra uma nova forma de encontrar seu imóvel ideal.
+          {/* Editorial Headline */}
+          <h1 className="font-serif text-[clamp(2.4rem,9.2vw,3.4rem)] font-normal text-white tracking-tight leading-[1.0] mb-4 text-left">
+            Expanda seus <br />
+            <span className="text-gold-400 italic font-serif">horizontes.</span>
+          </h1>
+
+          {/* Editorial Short Description */}
+          <p className="text-[15px] text-white/75 font-normal leading-[1.55] max-w-[320px] mb-0 text-left">
+            Descubra uma nova forma de encontrar o imóvel ideal.
           </p>
         </div>
       }

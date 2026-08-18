@@ -18,6 +18,8 @@ export interface ScrollExpandProps {
   startHeight?: number;
   mobileStartWidth?: number;
   mobileStartHeight?: number;
+  mobileStartInsetTop?: number;
+  mobileStartInsetBottom?: number;
   startRadius?: number;
   mobileStartRadius?: number;
   endRadius?: number;
@@ -44,6 +46,8 @@ export function ScrollExpand({
   startHeight: customStartHeight,
   mobileStartWidth,
   mobileStartHeight,
+  mobileStartInsetTop,
+  mobileStartInsetBottom,
   startRadius: customStartRadius,
   mobileStartRadius,
   endRadius = 0,
@@ -74,14 +78,16 @@ export function ScrollExpand({
   const [isMobile, setIsMobile] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  // Responsive defaults matching the specification
+  // Responsive defaults matching the editorial specification
   const startWidth = isMobile ? (mobileStartWidth ?? 88) : (customStartWidth ?? 50);
-  const startHeight = isMobile ? (mobileStartHeight ?? 58) : (customStartHeight ?? 48);
-  const startRadius = isMobile ? (mobileStartRadius ?? 24) : (customStartRadius ?? 24);
+  const startHeight = isMobile ? (mobileStartHeight ?? 54) : (customStartHeight ?? 48);
+  const startRadius = isMobile ? (mobileStartRadius ?? 18) : (customStartRadius ?? 24);
   const mediaZoom = isMobile ? (mobileMediaZoom ?? 1.05) : (customMediaZoom ?? 1.12);
   const scrollDistance = isMobile ? (mobileScrollDistance ?? 0.80) : (customScrollDistance ?? 0.95);
-  // Comfortable hold distance so user enjoys the full-screen hero before scrolling to the next section
   const holdDistance = isMobile ? (mobileHoldDistance ?? 0.12) : (customHoldDistance ?? 0.45);
+
+  const mobileInsetTop = mobileStartInsetTop ?? 34;
+  const mobileInsetBottom = mobileStartInsetBottom ?? 12;
 
   // Total scroll travel multiplier
   const totalTravel = scrollDistance + holdDistance;
@@ -139,13 +145,33 @@ export function ScrollExpand({
 
       // GPU-accelerated Clip-Path Calculations (No layout reflow or font glyph jitter)
       const insetX = (((100 - startWidth) / 2) * (1 - expandFactor)).toFixed(3);
-      const insetY = (((100 - startHeight) / 2) * (1 - expandFactor)).toFixed(3);
+      const insetTop = isMobile
+        ? (mobileInsetTop * (1 - expandFactor)).toFixed(3)
+        : (((100 - startHeight) / 2) * (1 - expandFactor)).toFixed(3);
+      const insetBottom = isMobile
+        ? (mobileInsetBottom * (1 - expandFactor)).toFixed(3)
+        : (((100 - startHeight) / 2) * (1 - expandFactor)).toFixed(3);
       const radius = (startRadius + (endRadius - startRadius) * expandFactor).toFixed(2);
       const currentZoom = mediaZoom + (1.0 - mediaZoom) * expandFactor;
 
-      // 1. Initial content ("Expanda seus horizontes") fades out symmetrically
+      // 1. Desktop Initial content ("Expanda seus horizontes") fades out symmetrically
       const initialOpacity = Math.max(0, Math.min(1, 1 - expandFactor * 2.2));
       const initialTranslateY = -expandFactor * 20;
+
+      // 1b. Mobile Initial Header transition (fades out progressively between 10% and 42%)
+      let mobileHeaderOpacity = 1;
+      let mobileHeaderTranslateY = 0;
+      if (expandFactor < 0.10) {
+        mobileHeaderOpacity = 1;
+        mobileHeaderTranslateY = 0;
+      } else if (expandFactor > 0.42) {
+        mobileHeaderOpacity = 0;
+        mobileHeaderTranslateY = -18;
+      } else {
+        const t = (expandFactor - 0.10) / (0.42 - 0.10);
+        mobileHeaderOpacity = 1 - t;
+        mobileHeaderTranslateY = -t * 18;
+      }
 
       // 2. Expanded content ("Encontre os imóveis dos seus sonhos") fades in smoothly
       const expandedStart = isMobile ? 0.35 : 0.40;
@@ -160,14 +186,14 @@ export function ScrollExpand({
       const targetScrim = isMobile ? 0.75 : 0.65;
       const currentScrim = overlayScrim + (targetScrim - overlayScrim) * expandFactor;
 
-      // 4. Scroll hint indicator (fades out very quickly on mobile: 0 - 10%)
+      // 4. Scroll hint indicator (fades out very quickly: 0 - 10%)
       const hintOpacity = isMobile
-        ? Math.max(0, Math.min(1, 1 - currentProgress * 12))
+        ? Math.max(0, Math.min(1, 1 - currentProgress * 10))
         : Math.max(0, Math.min(1, 1 - currentProgress * 6));
 
       // Apply direct GPU-accelerated DOM style updates
       if (frameRef.current) {
-        const clipValue = `inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${radius}px)`;
+        const clipValue = `inset(${insetTop}% ${insetX}% ${insetBottom}% ${insetX}% round ${radius}px)`;
         frameRef.current.style.clipPath = clipValue;
         (frameRef.current.style as any).webkitClipPath = clipValue;
       }
@@ -187,9 +213,9 @@ export function ScrollExpand({
       }
 
       if (mobileInitialContentRef.current) {
-        mobileInitialContentRef.current.style.opacity = initialOpacity.toFixed(3);
-        mobileInitialContentRef.current.style.transform = `translate3d(0, ${initialTranslateY.toFixed(2)}px, 0)`;
-        mobileInitialContentRef.current.style.pointerEvents = initialOpacity < 0.05 ? 'none' : 'auto';
+        mobileInitialContentRef.current.style.opacity = mobileHeaderOpacity.toFixed(3);
+        mobileInitialContentRef.current.style.transform = `translate3d(0, ${mobileHeaderTranslateY.toFixed(2)}px, 0)`;
+        mobileInitialContentRef.current.style.pointerEvents = mobileHeaderOpacity < 0.05 ? 'none' : 'auto';
       }
 
       if (expandedContentRef.current) {
@@ -201,7 +227,7 @@ export function ScrollExpand({
       if (hintRef.current) {
         hintRef.current.style.opacity = hintOpacity.toFixed(3);
         hintRef.current.style.transform = isMobile
-          ? `translate3d(-50%, ${(currentProgress * 8).toFixed(2)}px, 0)`
+          ? `translate3d(-50%, ${(currentProgress * 6).toFixed(2)}px, 0)`
           : `translate3d(-50%, ${(currentProgress * 15).toFixed(2)}px, 0)`;
       }
 
@@ -223,6 +249,8 @@ export function ScrollExpand({
     isMobile,
     startWidth,
     startHeight,
+    mobileInsetTop,
+    mobileInsetBottom,
     startRadius,
     endRadius,
     mediaZoom,
@@ -234,8 +262,9 @@ export function ScrollExpand({
   ]);
 
   const initialInsetX = isMobile ? ((100 - (mobileStartWidth ?? 88)) / 2) : ((100 - (customStartWidth ?? 50)) / 2);
-  const initialInsetY = isMobile ? ((100 - (mobileStartHeight ?? 58)) / 2) : ((100 - (customStartHeight ?? 48)) / 2);
-  const initialRadius = isMobile ? (mobileStartRadius ?? 24) : (customStartRadius ?? 24);
+  const initialInsetTop = isMobile ? mobileInsetTop : ((100 - (customStartHeight ?? 48)) / 2);
+  const initialInsetBottom = isMobile ? mobileInsetBottom : ((100 - (customStartHeight ?? 48)) / 2);
+  const initialRadius = isMobile ? (mobileStartRadius ?? 18) : (customStartRadius ?? 24);
 
   const renderContent = (content?: ReactNode | ((state: ScrollExpandState) => ReactNode)) => {
     if (!content) return null;
@@ -269,8 +298,8 @@ export function ScrollExpand({
             ref={frameRef}
             className="scroll-expand-frame"
             style={{
-              clipPath: `inset(${initialInsetY}% ${initialInsetX}% ${initialInsetY}% ${initialInsetX}% round ${initialRadius}px)`,
-              WebkitClipPath: `inset(${initialInsetY}% ${initialInsetX}% ${initialInsetY}% ${initialInsetX}% round ${initialRadius}px)`,
+              clipPath: `inset(${initialInsetTop}% ${initialInsetX}% ${initialInsetBottom}% ${initialInsetX}% round ${initialRadius}px)`,
+              WebkitClipPath: `inset(${initialInsetTop}% ${initialInsetX}% ${initialInsetBottom}% ${initialInsetX}% round ${initialRadius}px)`,
             }}
           >
             <div ref={mediaRef} className="scroll-expand-media-wrapper">

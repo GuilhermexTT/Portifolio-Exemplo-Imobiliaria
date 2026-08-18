@@ -23,8 +23,8 @@ export function WhatsAppButton() {
         setVisible(true);
         return;
       }
-      // On mobile home page, show WhatsApp button only after scrolling past the initial hero phase
-      const threshold = window.innerHeight * 0.65;
+      // On mobile home page, show WhatsApp button only after ScrollExpand reaches ~85-100% or after leaving Hero
+      const threshold = window.innerHeight * 0.85;
       setVisible(window.scrollY > threshold);
     };
 

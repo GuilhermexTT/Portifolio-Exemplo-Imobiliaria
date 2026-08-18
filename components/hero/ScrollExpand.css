@@ -28,20 +28,27 @@
 /* Mobile Initial Header (Outside and above the vertical frame) */
 .scroll-expand-mobile-header {
   position: absolute;
-  top: max(172px, calc((100% - 58%) / 2 + 2px));
+  top: max(60px, 7.5svh);
   left: 0;
   right: 0;
   width: 100%;
   z-index: 26;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
-  text-align: center;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-left: 24px;
+  padding-right: 24px;
+  text-align: left;
   pointer-events: auto;
   will-change: opacity, transform;
+}
+
+@media (max-width: 360px) {
+  .scroll-expand-mobile-header {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -75,6 +82,12 @@
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   isolation: isolate;
+}
+
+@media (max-width: 767px) {
+  .scroll-expand-frame {
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  }
 }
 
 .scroll-expand-media-wrapper {
@@ -229,13 +242,28 @@
   will-change: opacity, transform;
 }
 
+@keyframes subtleBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.scroll-expand-hint-arrow {
+  animation: subtleBounce 2.2s ease-in-out infinite;
+}
+
 @media (max-width: 767px) {
   .scroll-expand-hint {
-    top: calc(100% - (100% - 58%) / 2 + 28px);
+    top: calc(100% - 12% + 22px);
     bottom: auto;
     gap: 0.25rem;
+    color: rgba(255, 255, 255, 0.65);
     font-size: 0.625rem;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.20em;
+    font-weight: 600;
   }
 }
 
@@ -246,7 +274,8 @@
   .scroll-expand-mobile-header,
   .scroll-expand-initial-content,
   .scroll-expand-expanded-content,
-  .scroll-expand-hint {
+  .scroll-expand-hint,
+  .scroll-expand-hint-arrow {
     transition: none !important;
     animation: none !important;
   }
